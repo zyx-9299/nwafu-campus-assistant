@@ -75,16 +75,19 @@ def jsonl_bytes(rows: list[dict[str, Any]]) -> bytes:
 
 def is_refusal(answer: str) -> bool:
     ans = answer or ""
-    return any(
-        k in ans
-        for k in [
-            "无法确认",
-            "无法回答",
-            "没有找到",
-            "未找到",
-            "没有相关",
-            "资料不足",
-            "无法提供",
-            "无法确定",
-        ]
-    )
+    phrases = [
+        "无法确认",
+        "无法回答",
+        "没有找到",
+        "未找到",
+        "没有相关",
+        "资料不足",
+        "无法提供",
+        "无法确定",
+    ]
+    # A refusal leads the answer. A substantive answer may still contain the
+    # phrase "无法确认" later as a caveat about personal eligibility.
+    head = ans[:300]
+    if any(k in head for k in phrases):
+        return True
+    return len(ans) < 200 and any(k in ans for k in phrases)

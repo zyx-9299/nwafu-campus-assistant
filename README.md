@@ -4,7 +4,7 @@
 
 一个面向西北农林科技大学学生的校园政策问答助手：可以多轮提问，回答会给出**学校官网原文来源、发布日期和链接**；查不到或问题超出公开资料范围时，会明确说“无法确认”，不编造。
 
-- 在线 Demo：`待部署后补充`
+- 在线 Demo：[nwafu-campus-assistant-psxc3zf76sbkv2ugr6p9vp.streamlit.app](https://nwafu-campus-assistant-psxc3zf76sbkv2ugr6p9vp.streamlit.app)
 - 代码：[github.com/ZYX-9299/nwafu-campus-assistant](https://github.com/ZYX-9299/nwafu-campus-assistant)
 - 技术栈：Streamlit · LlamaIndex（BM25 检索）· DeepSeek · Python
 - 当前知识库：**129 份官方文档、469 个检索片段**（抓取日期：2026-12-14）
@@ -31,6 +31,16 @@
 - **内测反馈**：用户可对有用性、可信度、推荐意愿打分并写反馈；
 - **匿名使用日志**：只记录问题/回答和性能指标，自动隐藏手机号、邮箱、证件号、长数字；可关闭记录；不保存原始上传文件；
 - **管理后台**：管理员密码可查看问答次数、平均响应耗时、拒答次数、反馈评分，并下载 JSONL 日志。
+
+### 评测摘要
+
+- 内部评测：18 个范围内问题 + 6 个超范围/个人数据问题
+- 检索 Top-6 命中：18/18；检索 Top-1 命中：16/18
+- 超范围/个人数据问题正确拒答：6/6；范围内问题误拒答：0/18
+- 平均端到端耗时约 2 秒
+- 详细方法与逐题结果：[docs/EVALUATION.md](docs/EVALUATION.md)
+
+> 这是小样本、自动判定的内部评测，用于验证链路和发现退化，不等于人工确认所有回答都正确；线上仍需要人工抽检和真实用户反馈。
 
 ## 数据来源（全部为公开页面）
 
@@ -162,7 +172,10 @@ python scripts/build_corpus.py            # 过滤并生成 data/corpus.jsonl
 ├─ requirements.txt          # 部署所需
 ├─ requirements-crawl.txt    # 抓取所需
 └─ docs/
-   └─ EVALUATION.md          # 评测方法与结果
+   ├─ PRD.md                 # 产品需求与决策记录
+   ├─ EVALUATION.md          # 评测方法与结果
+   ├─ RESUME_AND_INTERVIEW.md# 简历写法与面试讲解
+   └─ TESTER_GUIDE.md        # 内测邀请文案与测试说明
 ```
 
 ## 已知限制

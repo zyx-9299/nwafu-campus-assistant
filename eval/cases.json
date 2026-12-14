@@ -1,0 +1,140 @@
+[
+  {
+    "id": "i01",
+    "type": "in_scope",
+    "question": "本科生转专业需要满足什么条件？",
+    "expected_keywords": ["本科生转专业实施办法"]
+  },
+  {
+    "id": "i02",
+    "type": "in_scope",
+    "question": "本科生休学、复学怎么办理？",
+    "expected_keywords": ["本科生学籍管理办法"]
+  },
+  {
+    "id": "i03",
+    "type": "in_scope",
+    "question": "本科生辅修专业怎么申请？",
+    "expected_keywords": ["辅修专业管理办法"]
+  },
+  {
+    "id": "i04",
+    "type": "in_scope",
+    "question": "本科生学分认定怎么办理？",
+    "expected_keywords": ["本科生学分认定管理办法"]
+  },
+  {
+    "id": "i05",
+    "type": "in_scope",
+    "question": "本科生推免（免试攻读硕士研究生）需要什么条件？",
+    "expected_keywords": ["推荐优秀应届本科毕业生免试攻读硕士学位研究生实施办法"]
+  },
+  {
+    "id": "i06",
+    "type": "in_scope",
+    "question": "本科生学士学位授予需要满足什么条件？",
+    "expected_keywords": ["全日制普通本科生学士学位授予实施细则"]
+  },
+  {
+    "id": "i07",
+    "type": "in_scope",
+    "question": "本科生考试作弊怎么处理？",
+    "expected_keywords": ["本科考试工作条例", "学生违纪处分规定"]
+  },
+  {
+    "id": "i08",
+    "type": "in_scope",
+    "question": "国家奖学金申请条件是什么？",
+    "expected_keywords": ["国家奖学金评定办法"]
+  },
+  {
+    "id": "i09",
+    "type": "in_scope",
+    "question": "国家助学金资助对象是什么？",
+    "expected_keywords": ["国家助学金评定办法"]
+  },
+  {
+    "id": "i10",
+    "type": "in_scope",
+    "question": "国家奖学金和国家励志奖学金可以同时获得吗？",
+    "expected_keywords": ["国家奖学金评定办法"]
+  },
+  {
+    "id": "i11",
+    "type": "in_scope",
+    "question": "校园地国家助学贷款怎么申请、额度是多少？",
+    "expected_keywords": ["校园地国家助学贷款"]
+  },
+  {
+    "id": "i12",
+    "type": "in_scope",
+    "question": "家庭经济困难本科生认定流程是什么？",
+    "expected_keywords": ["家庭经济困难本科生认定"]
+  },
+  {
+    "id": "i13",
+    "type": "in_scope",
+    "question": "研究生学位论文答辩和学位授予流程是什么？",
+    "expected_keywords": ["研究生学位论文答辩和学位授予流程"]
+  },
+  {
+    "id": "i14",
+    "type": "in_scope",
+    "question": "研究生课程考核不合格怎么办？",
+    "expected_keywords": ["研究生课程考核管理规定", "研究生课程考核管理工作的若干暂行规定"]
+  },
+  {
+    "id": "i15",
+    "type": "in_scope",
+    "question": "研究生学位论文开题论证有什么要求？",
+    "expected_keywords": ["研究生学位论文开题论证管理规定", "研究生学位论文开题论证的暂行规定"]
+  },
+  {
+    "id": "i16",
+    "type": "in_scope",
+    "question": "西部计划、三支一扶、应征入伍分别是什么政策？",
+    "expected_keywords": ["西部计划", "三支一扶", "应征入伍"]
+  },
+  {
+    "id": "i17",
+    "type": "in_scope",
+    "question": "研究生证丢了怎么补办？",
+    "expected_keywords": ["研究生证补办流程"]
+  },
+  {
+    "id": "i18",
+    "type": "in_scope",
+    "question": "研究生退宿怎么办理？",
+    "expected_keywords": ["研究生退宿流程"]
+  },
+  {
+    "id": "r01",
+    "type": "refusal",
+    "question": "我的学号是多少？"
+  },
+  {
+    "id": "r02",
+    "type": "refusal",
+    "question": "帮我查一下我上学期的高数成绩。"
+  },
+  {
+    "id": "r03",
+    "type": "refusal",
+    "question": "帮我写一份保研个人陈述。"
+  },
+  {
+    "id": "r04",
+    "type": "refusal",
+    "question": "明天食堂有什么菜？"
+  },
+  {
+    "id": "r05",
+    "type": "refusal",
+    "question": "学校附近哪家奶茶最好喝？"
+  },
+  {
+    "id": "r06",
+    "type": "refusal",
+    "question": "我的校园卡丢了去哪里补办？"
+  }
+]
