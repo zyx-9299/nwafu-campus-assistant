@@ -1,0 +1,16 @@
+.venv/
+.venv-test/
+.uv-cache/
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+__pycache__/
+*.pyc
+*.log
+data/raw/
+data/private/
+data/logs/
+install*.log
+.crewai-data/
+.localdata/
