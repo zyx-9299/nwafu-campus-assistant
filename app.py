@@ -72,8 +72,18 @@ st.markdown(
 )
 
 
+def corpus_signature() -> str:
+    """Include the data-file fingerprint in the cache key so a deploy that
+    replaces corpus.jsonl cannot keep serving an older cached knowledge base."""
+    for path in (config.CORPUS_FILE, config.RAW_DOCS_FILE):
+        if path.exists():
+            stat = path.stat()
+            return f"{path.name}:{stat.st_size}:{stat.st_mtime_ns}"
+    return "missing"
+
+
 @st.cache_resource(show_spinner="正在加载校园知识库…")
-def load_knowledge():
+def load_knowledge(signature: str):
     docs = load_documents()
     if not docs:
         return [], [], None
@@ -117,7 +127,7 @@ SUGGESTED_QUESTIONS = [
 api_key = config.get_env("DEEPSEEK_API_KEY")
 api_key_ok = bool(api_key) and not api_key.startswith("请把") and len(api_key) >= 12
 
-docs, nodes, retriever = load_knowledge()
+docs, nodes, retriever = load_knowledge(corpus_signature())
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
