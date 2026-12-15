@@ -237,7 +237,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 st.info(
-    "个人做的非官方小工具，可能会出错，请以学校官网和辅导员通知为准。"
+    "可能会出错，请以学校官网和辅导员通知为准。"
 )
 if not api_key_ok:
     st.error(
