@@ -231,3 +231,107 @@ def retrieve_sources(
         if len(sources) >= top_k:
             break
     return sources
+
+
+def find_plan_title(query: str, docs: list[dict[str, Any]]) -> str | None:
+    """Return a 2025 major training-plan title when the question names that major."""
+    if not any(k in query for k in ["培养方案", "课程", "学分", "培养目标", "毕业要求"]):
+        return None
+    candidates: list[tuple[int, str]] = []
+    for doc in docs:
+        if doc.get("source") != "教务处（2025级本科培养方案）":
+            continue
+        title = doc.get("title", "")
+        base = title.removesuffix("（2025级）")
+        if base and base in query:
+            candidates.append((len(base), title))
+        elif base.endswith("专业培养方案"):
+            major = base[: -len("专业培养方案")] + "专业"
+            if major in query:
+                candidates.append((len(major), title))
+    if not candidates:
+        return None
+    candidates.sort(reverse=True)
+    return candidates[0][1]
+
+
+def source_from_title(
+    nodes: list[TextNode], title: str, max_chars: int = 26000
+) -> dict[str, Any] | None:
+    """Build one long source from every chunk of a document (used for major plans)."""
+    subset = [
+        n for n in nodes if n.metadata.get("title") == title
+    ]
+    if not subset:
+        return None
+    subset.sort(key=lambda n: int(n.metadata.get("chunk_index", 0) or 0))
+    parts: list[str] = []
+    prefix = title + "\n"
+    for node in subset:
+        txt = node.get_content()
+        if txt.startswith(prefix):
+            txt = txt[len(prefix):]
+        parts.append(txt.strip())
+    text = "\n".join(p for p in parts if p).strip()
+    if len(text) > max_chars:
+        text = text[:max_chars]
+    meta = subset[0].metadata or {}
+    return {
+        "n": 1,
+        "title": title,
+        "url": meta.get("url", ""),
+        "source": meta.get("source", ""),
+        "section": meta.get("section", ""),
+        "published_at": meta.get("published_at", ""),
+        "fetched_at": meta.get("fetched_at", ""),
+        "score": 999.0,
+        "text": text,
+        "max_chars": max_chars,
+    }
+
+
+def build_sources(
+    retriever: BM25Retriever,
+    question: str,
+    search_query: str,
+    docs: list[dict[str, Any]],
+    nodes: list[TextNode],
+    top_k: int = config.TOP_K,
+) -> list[dict[str, Any]]:
+    """Retrieve sources and add major-plan / FAQ routing used by the chat app."""
+    sources = retrieve_sources(retriever, search_query, original_question=question, top_k=top_k)
+    preferred_title = find_plan_title(f"{question} {search_query}", docs)
+    if preferred_title:
+        plan_source = source_from_title(nodes, preferred_title)
+        if plan_source:
+            other = [
+                s
+                for s in sources
+                if s.get("title") != preferred_title
+                and not (
+                    s.get("source") == "教务处（2025级本科培养方案）"
+                    and s.get("title") != "2025级本科培养方案（总则、专业设置与课程要求）"
+                )
+            ][: max(0, top_k - 1)]
+            sources = [plan_source] + other
+    else:
+        combined = f"{question} {search_query}"
+        special_titles: list[str] = []
+        if "研究生" not in combined or "本科" in combined:
+            if any(k in combined for k in ["选课", "通识"]):
+                special_titles.append("选课系统常见问题解答")
+            if any(k in combined for k in ["作弊", "考试违纪", "违纪处分"]):
+                special_titles.append("西北农林科技大学学生违纪处分规定")
+            if "本科" in combined and any(
+                k in combined for k in ["培养方案", "专业设置", "培养目标", "课程设置"]
+            ):
+                special_titles.append("2025级本科培养方案（总则、专业设置与课程要求）")
+        for special_title in special_titles:
+            if any(s.get("title") == special_title for s in sources):
+                continue
+            special_source = source_from_title(nodes, special_title, max_chars=6000)
+            if special_source:
+                sources = [special_source] + sources[: max(0, top_k - 1)]
+    for idx, source in enumerate(sources, start=1):
+        source["n"] = idx
+    return sources

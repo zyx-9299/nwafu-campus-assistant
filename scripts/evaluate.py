@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 load_dotenv(ROOT / ".env")
 
-from campus.corpus import build_nodes, build_retriever, load_documents, retrieve_sources  # noqa: E402
+from campus import config  # noqa: E402
+from campus.corpus import build_nodes, build_retriever, build_sources, load_documents  # noqa: E402
 from campus.llm import answer_question, build_retrieval_query, get_client  # noqa: E402
 from campus.telemetry import is_refusal  # noqa: E402
 
@@ -43,7 +44,9 @@ def main() -> None:
             query = build_retrieval_query(client, case["question"], [])
         except Exception:
             query = case["question"]
-        sources = retrieve_sources(retriever, query, case["question"], top_k=6)
+        sources = build_sources(
+            retriever, case["question"], query, docs, nodes, top_k=config.TOP_K
+        )
         try:
             answer, usage, answer_seconds = answer_question(client, case["question"], sources)
         except Exception as exc:
@@ -105,9 +108,10 @@ def main() -> None:
 
     in_scope = [r for r in results if r["type"] == "in_scope"]
     refusals = [r for r in results if r["type"] == "refusal"]
-    hit = sum(1 for r in in_scope if r.get("hit"))
+    hit = sum(1 for r in in_scope if r.get("hit"))  # current top-K (K = config.TOP_K)
     top1 = sum(1 for r in in_scope if r.get("hit_rank") == 1)
     top3 = sum(1 for r in in_scope if r.get("hit_rank") in (1, 2, 3))
+    top6 = sum(1 for r in in_scope if r.get("hit_rank") in (1, 2, 3, 4, 5, 6))
     cite_any = sum(1 for r in in_scope if r.get("sources_have_citation"))
     refusal_ok = sum(1 for r in refusals if r.get("is_refusal"))
     wrong_refusal = sum(1 for r in in_scope if r.get("is_refusal"))
@@ -128,7 +132,8 @@ def main() -> None:
         "|---|---|",
         f"| 检索 Top-1 命中 | {top1}/{len(in_scope)}（{top1/len(in_scope)*100:.1f}%） |",
         f"| 检索 Top-3 命中 | {top3}/{len(in_scope)}（{top3/len(in_scope)*100:.1f}%） |",
-        f"| 检索 Top-6 命中 | {hit}/{len(in_scope)}（{hit/len(in_scope)*100:.1f}%） |",
+        f"| 检索 Top-6 命中 | {top6}/{len(in_scope)}（{top6/len(in_scope)*100:.1f}%） |",
+        f"| 检索 Top-{config.TOP_K} 命中 | {hit}/{len(in_scope)}（{hit/len(in_scope)*100:.1f}%） |",
         f"| 在范围内问题给出至少一个引用 | {cite_any}/{len(in_scope)} |",
         f"| 在范围内问题被误判为拒答 | {wrong_refusal}/{len(in_scope)} |",
         f"| 超范围/个人数据问题正确拒答 | {refusal_ok}/{len(refusals)} |",
@@ -155,13 +160,14 @@ def main() -> None:
         "- 这是一个小样本的内部评测，不是学术 benchmark；检索命中只说明正确文档进入了 Top-K，不等于回答一定正确。",
         "- 自动拒答判断依赖措辞，可能漏判/误判；建议人工抽检 10~20 条回答。",
         "- 当前检索以 BM25 为主，配合 DeepSeek 查询改写和标题重排；向量检索 + 混合重排是下一步。",
+        f"- 当前每次回答最多向模型提供 {config.TOP_K} 条来源；Top-6 只统计前 6 条，Top-{config.TOP_K} 统计全部来源。",
         "- 语料是公开官网页面的快照，已剔除学生名单、结果类页面和明确限制转载的页面，因此覆盖率仍有边界。",
     ]
     REPORT_FILE.parent.mkdir(parents=True, exist_ok=True)
     REPORT_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(
         "SUMMARY",
-        {"hit": hit, "top1": top1, "top3": top3, "refusal_ok": refusal_ok,
+        {"hit": hit, "top1": top1, "top3": top3, "top6": top6, "refusal_ok": refusal_ok,
          "wrong_refusal": wrong_refusal, "n_scope": len(in_scope), "n_refusal": len(refusals)},
     )
 

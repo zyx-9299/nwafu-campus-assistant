@@ -72,7 +72,8 @@ def build_retrieval_query(
 def _sources_text(sources: list[dict[str, Any]]) -> str:
     parts: list[str] = []
     for s in sources:
-        text = str(s.get("text", ""))[: config.MAX_CHARS_PER_SOURCE]
+        limit = int(s.get("max_chars", config.MAX_CHARS_PER_SOURCE))
+        text = str(s.get("text", ""))[:limit]
         parts.append(
             f"[{s['n']}] 标题：{s.get('title','')}\n"
             f"来源：{s.get('source','')} | 发布日期：{s.get('published_at') or '未知'}\n"

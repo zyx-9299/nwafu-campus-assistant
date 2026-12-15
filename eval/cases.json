@@ -108,6 +108,24 @@
     "expected_keywords": ["研究生退宿流程"]
   },
   {
+    "id": "i19",
+    "type": "in_scope",
+    "question": "农学专业2025级培养方案有哪些课程？",
+    "expected_keywords": ["农学专业培养方案"]
+  },
+  {
+    "id": "i20",
+    "type": "in_scope",
+    "question": "园艺专业培养方案有哪些课程？",
+    "expected_keywords": ["园艺专业培养方案"]
+  },
+  {
+    "id": "i22",
+    "type": "in_scope",
+    "question": "选课系统提示没有设置培养方案怎么办？",
+    "expected_keywords": ["选课系统常见问题解答"]
+  },
+  {
     "id": "r01",
     "type": "refusal",
     "question": "我的学号是多少？"

@@ -44,8 +44,8 @@ from campus import __version__ as app_version  # noqa: E402
 from campus.corpus import (  # noqa: E402
     build_nodes,
     build_retriever,
+    build_sources,
     load_documents,
-    retrieve_sources,
 )
 from campus.llm import answer_question, build_retrieval_query, get_client  # noqa: E402
 from campus.telemetry import (  # noqa: E402
@@ -104,6 +104,7 @@ def queue_question(q: str) -> None:
 
 SUGGESTED_QUESTIONS = [
     "本科生转专业需要满足什么条件？",
+    "农学专业2025级培养方案有哪些课程？",
     "国家奖学金和国家励志奖学金可以同时获得吗？",
     "校园地国家助学贷款怎么申请？",
     "本科生免试攻读硕士研究生（推免）需要什么条件？",
@@ -219,7 +220,7 @@ with st.sidebar:
 # ---------------------------------------------------------------------------
 st.title("🎓 西农校园政策助手")
 st.markdown(
-    '<div class="hero-sub">把选课、学籍、奖助、升学、就业、研究生培养等校园政策问题，变成有官网来源的回答。</div>',
+    '<div class="hero-sub">把转专业、专业培养方案、选课、学籍、奖助、升学、就业、研究生培养等校园政策问题，变成有官网来源的回答。</div>',
     unsafe_allow_html=True,
 )
 st.info(
@@ -258,7 +259,7 @@ if not st.session_state.messages:
                 args=(q,),
                 disabled=not api_key_ok,
             )
-    st.caption("也可以直接输入你自己的问题，例如“奖学金评定需要什么条件？”“三方协议怎么签？”")
+    st.caption("也可以直接输入你自己的问题；问培养方案时带上专业名，例如“园艺专业培养方案有哪些课程？”")
 
 pending_question = st.session_state.pop("pending_question", None)
 prompt = st.chat_input(
@@ -294,8 +295,13 @@ if question:
         t0 = time.time()
         search_query = build_retrieval_query(client, question, history)
         rewrite_s = time.time() - t0
-        sources = retrieve_sources(
-            retriever, search_query, original_question=question, top_k=config.TOP_K
+        sources = build_sources(
+            retriever,
+            question,
+            search_query,
+            docs,
+            nodes,
+            top_k=config.TOP_K,
         )
         with st.chat_message("assistant"):
             with st.spinner("正在查阅官网资料并整理回答……"):

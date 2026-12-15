@@ -87,7 +87,7 @@ def is_refusal(answer: str) -> bool:
     ]
     # A refusal leads the answer. A substantive answer may still contain the
     # phrase "无法确认" later as a caveat about personal eligibility.
-    head = ans[:300]
+    head = ans[:80]
     if any(k in head for k in phrases):
         return True
     return len(ans) < 200 and any(k in ans for k in phrases)
