@@ -12,7 +12,7 @@ LOG_DIR = DATA_DIR / "logs"
 EVENTS_FILE = LOG_DIR / "events.jsonl"
 FEEDBACK_FILE = LOG_DIR / "feedback.jsonl"
 
-APP_VERSION = "0.1.1"
+APP_VERSION = "0.1.2"
 DEFAULT_MODEL = "deepseek-chat"
 DEFAULT_BASE_URL = "https://api.deepseek.com"
 

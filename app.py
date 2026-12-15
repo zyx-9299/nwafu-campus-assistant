@@ -13,7 +13,7 @@ st.set_page_config(
     page_title="西农校园政策助手",
     page_icon="🎓",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 ROOT = Path(__file__).resolve().parent
