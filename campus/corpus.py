@@ -332,6 +332,30 @@ def build_sources(
             special_source = source_from_title(nodes, special_title, max_chars=6000)
             if special_source:
                 sources = [special_source] + sources[: max(0, top_k - 1)]
+        if any(k in combined for k in ["校车", "班车", "通勤车", "教育专线", "校园公交"]):
+            bus_title = "校车/校园公交：西农大教育专线校内站点及时刻表"
+            if not any(s.get("title") == bus_title for s in sources):
+                bus_source = source_from_title(nodes, bus_title, max_chars=6000)
+                if bus_source:
+                    sources = [bus_source] + sources[: max(0, top_k - 1)]
+        if any(
+            k in combined
+            for k in ["校历", "寒假", "暑假", "开学", "放假", "期末考试", "复习考试"]
+        ):
+            calendar_title = "2026-2027学年校历（含寒暑假、开学、考试时间）"
+            if not any(s.get("title") == calendar_title for s in sources):
+                calendar_source = source_from_title(nodes, calendar_title, max_chars=6000)
+                if calendar_source:
+                    sources = [calendar_source] + sources[: max(0, top_k - 1)]
+        if "2027" in combined and any(
+            k in combined
+            for k in ["放假", "节假日", "元旦", "春节", "清明", "劳动节", "端午", "中秋", "国庆"]
+        ):
+            national_title = "国务院办公厅关于2027年部分节假日安排的通知"
+            if not any(s.get("title") == national_title for s in sources):
+                national_source = source_from_title(nodes, national_title, max_chars=6000)
+                if national_source:
+                    sources = [national_source] + sources[: max(0, top_k - 1)]
     for idx, source in enumerate(sources, start=1):
         source["n"] = idx
     return sources

@@ -126,6 +126,30 @@
     "expected_keywords": ["选课系统常见问题解答"]
   },
   {
+    "id": "i23",
+    "type": "in_scope",
+    "question": "2026-2027学年什么时候放寒假？",
+    "expected_keywords": ["2026-2027学年校历"]
+  },
+  {
+    "id": "i24",
+    "type": "in_scope",
+    "question": "西农大教育专线有哪些站点？",
+    "expected_keywords": ["西农大教育专线"]
+  },
+  {
+    "id": "i25",
+    "type": "in_scope",
+    "question": "期末考试安排在什么时候？",
+    "expected_keywords": ["2026-2027学年校历"]
+  },
+  {
+    "id": "i26",
+    "type": "in_scope",
+    "question": "国务院办公厅发布的2027年国庆节放假安排是什么？",
+    "expected_keywords": ["2027年部分节假日安排"]
+  },
+  {
     "id": "r01",
     "type": "refusal",
     "question": "我的学号是多少？"
